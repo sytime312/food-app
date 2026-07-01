@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 급식</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f0f7ff; }
+        .allergy-badge { font-size: 0.75rem; background: #fee2e2; color: #dc2626; border-radius: 999px; padding: 2px 6px; margin-left: 6px; font-weight: bold; }
+        .calorie-badge { font-size: 0.75rem; background: #e0f2fe; color: #0369a1; border-radius: 999px; padding: 2px 6px; margin-left: 6px; }
+        .fav-btn { cursor: pointer; color: #bae6fd; transition: all 0.3s ease; font-size: 1.5rem; }
+        .fav-btn.active { color: #0284c7; transform: scale(1.1); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-8 px-4 text-lg">
+
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-lg p-8">
+        <h1 class="text-3xl font-bold text-blue-600 mb-8 text-center">🏫 우리 학교 급식</h1>
+        
+        <div class="mb-8">
+            <label class="block text-base font-medium text-gray-700 mb-3">날짜 선택</label>
+            <input type="date" id="datePicker" class="w-full p-4 border border-blue-200 rounded-xl text-lg focus:ring-2 focus:ring-blue-400 outline-none">
+        </div>
+
+        <div id="mealDisplay" class="space-y-4">
+        </div>
+    </div>
+
+    <script>
+        const mealData = {
+            "2026-06-29": [
+                { name: "현미밥", kcal: 300 }, { name: "쇠고기무국", kcal: 150 }, { name: "닭갈비", kcal: 450 }, { name: "배추김치", kcal: 30 }, { name: "사과", kcal: 50 }
+            ],
+            "2026-06-30": [
+                { name: "잡곡밥", kcal: 310 }, { name: "콩나물국", kcal: 120 }, { name: "제육볶음", kcal: 480 }, { name: "계란말이", kcal: 150 }, { name: "깍두기", kcal: 30 }
+            ],
+            "2026-07-01": [
+                { name: "기장밥", kcal: 305 }, { name: "미역국", kcal: 100 }, { name: "임연수구이", kcal: 280 }, { name: "감자조림", kcal: 200 }, { name: "오이소박이", kcal: 40 }
+            ],
+            "2026-07-02": [
+                { name: "비빔밥", kcal: 500 }, { name: "맑은국", kcal: 80 }, { name: "군만두", kcal: 250 }, { name: "배추김치", kcal: 30 }, { name: "요구르트", kcal: 70 }
+            ],
+            "2026-07-03": [
+                { name: "카레라이스", kcal: 450 }, { name: "단무지무침", kcal: 40 }, { name: "닭강정", kcal: 400 }, { name: "양상추샐러드", kcal: 80 }, { name: "포도", kcal: 60 }
+            ]
+        };
+
+        const datePicker = document.getElementById('datePicker');
+        const mealDisplay = document.getElementById('mealDisplay');
+
+        const initialDate = "2026-06-29";
+        datePicker.value = initialDate;
+
+        function updateMenu(selectedDate) {
+            mealDisplay.innerHTML = '';
+            
+            if (mealData.hasOwnProperty(selectedDate)) {
+                const title = document.createElement('h2');
+                title.className = "text-xl font-semibold text-blue-800 mb-4";
+                title.innerText = `${selectedDate} 식단`;
+                mealDisplay.appendChild(title);
+
+                const list = document.createElement('ul');
+                list.className = "bg-blue-50 rounded-xl p-6 space-y-4";
+                
+                let totalKcal = 0;
+                mealData[selectedDate].forEach(item => {
+                    totalKcal += item.kcal;
+                    const li = document.createElement('li');
+                    li.className = "flex items-center justify-between text-gray-800 border-b border-blue-100 pb-3 last:border-b-0";
+                    
+                    const contentWrapper = document.createElement('div');
+                    contentWrapper.className = "flex items-center flex-wrap";
+                    contentWrapper.innerHTML = `
+                        <span class="text-lg font-medium">${item.name}</span>
+                        <span class="calorie-badge">${item.kcal}kcal</span>
+                        ${item.name.includes('닭') ? '<span class="allergy-badge">⚠️ 닭 알레르기</span>' : ''}
+                    `;
+                    
+                    const favBtn = document.createElement('span');
+                    favBtn.className = "fav-btn ml-2";
+                    favBtn.innerHTML = "★";
+                    favBtn.onclick = () => favBtn.classList.toggle('active');
+                    
+                    li.appendChild(contentWrapper);
+                    li.appendChild(favBtn);
+                    list.appendChild(li);
+                });
+
+                const totalDiv = document.createElement('div');
+                totalDiv.className = "text-right font-bold text-blue-700 mt-4";
+                totalDiv.innerText = `총 칼로리: ${totalKcal}kcal`;
+                
+                mealDisplay.appendChild(list);
+                mealDisplay.appendChild(totalDiv);
+            } else {
+                mealDisplay.innerHTML = '<p class="text-center text-gray-500 bg-gray-100 p-6 rounded-xl">데이터가 없는 날짜입니다.</p>';
+            }
+        }
+
+        datePicker.addEventListener('input', (e) => updateMenu(e.target.value));
+        datePicker.addEventListener('change', (e) => updateMenu(e.target.value));
+
+        updateMenu(initialDate);
+    </script>
+</body>
+</html>
